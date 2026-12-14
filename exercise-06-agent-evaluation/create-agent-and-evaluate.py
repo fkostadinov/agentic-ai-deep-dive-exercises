@@ -41,8 +41,21 @@ from openai.types.evals.run_create_response import RunCreateResponse
 from openai.types.evals.run_retrieve_response import RunRetrieveResponse
 
 load_dotenv()
-endpoint = os.environ["AZURE_AI_PROJECT_ENDPOINT"]
-model_deployment_name = os.environ.get("AZURE_AI_MODEL_DEPLOYMENT_NAME", "")  # Sample : gpt-4o-mini
+
+
+def require_env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value or (value.startswith("<") and value.endswith(">")):
+        raise RuntimeError(
+            f"Missing required environment variable {name}. "
+            "Check your .env file and make sure the variable name is spelled exactly as documented."
+        )
+    return value
+
+
+endpoint = require_env("AZURE_AI_PROJECT_ENDPOINT")
+model_deployment_name = require_env("AZURE_AI_MODEL_DEPLOYMENT_NAME")  # Sample : gpt-4o-mini
+agent_name = require_env("AZURE_AI_AGENT_NAME")
 
 # [START agent_evaluation_basic]
 from openai import AzureOpenAI
@@ -54,7 +67,7 @@ with (
 ):
 
     agent = project_client.agents.create_version(
-        agent_name=os.environ["AZURE_AI_AGENT_NAME"],
+        agent_name=agent_name,
         definition=PromptAgentDefinition(
             model=model_deployment_name,
             instructions="You are a helpful assistant that answers general questions",
